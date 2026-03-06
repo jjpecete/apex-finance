@@ -40,6 +40,9 @@
     </li>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#command-center-dashboard">Command Center Dashboard</a></li>
+    <li><a href="#trading-strategies">Trading Strategies</a></li>
+    <li><a href="#research--documentation">Research & Documentation</a></li>
+    <li><a href="#academic-references">Academic References</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
@@ -227,6 +230,112 @@ The React-based Command Center provides real-time visibility into the trading sy
 - **Portfolio overview** — P&L, positions, exposure metrics
 - **Signal monitor** — Active signals with confidence scores and regime context
 - **Risk dashboard** — Position sizing, drawdown tracking, correlation alerts
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Trading Strategies
+
+APEX runs a **portfolio of 3 uncorrelated strategies** simultaneously, increasing Sharpe by ~24% vs a single strategy (Clenow 2019) and reaching statistical significance 3x faster (~190-280 trades/year).
+
+### Strategy A: Trend-Following
+
+- **Primary signal:** Donchian Channel(20) breakout on 4H — 1 parameter, structural breakout, 100+ years of evidence (Hurst, Ooi & Pedersen 2017)
+- **Regime filter:** ADX(14) > 25 + DI directional confirmation
+- **Meta-labeling:** Random Forest trained on triple-barrier labels (Lopez de Prado 2018) refines entries on 1H
+- **Trades/year:** ~100-120
+
+### Strategy B: Mean-Reversion
+
+- **Signal:** Bollinger Bands(20,2) + RSI(14) + Stochastic(14,3,3) extremes in RANGING regime
+- **Timeframe:** 1H with 4H directional filter
+- **Entry:** Fade extremes in the direction of the macro bias
+- **Trades/year:** ~50-80
+
+### Strategy C: Event-Driven
+
+- **Trigger:** High-impact macro release with |standardized surprise| > 0.75 SD
+- **LLM role:** Real-time hawkish/dovish classification via FOMC-RoBERTa + self-consistency
+- **Window:** 5min–3h post-event (highest signal-to-noise period per Andersen et al. 2003)
+- **Trades/year:** ~30-50
+
+### Cross-Asset Signals
+
+Unique edge signals not commonly found in retail systems:
+
+| Signal | Source | Use |
+|--------|--------|-----|
+| **Variance Risk Premium** | CME EUR/USD options IV vs realized vol | Position sizing adjustment (R²=17%, Della Corte et al. 2021) |
+| **Month-end rebalancing flows** | S&P 500 vs STOXX 600 MTD performance | Directional overlay in last 3 business days |
+| **EM FX stress composite** | USD/MXN, USD/ZAR, USD/TRY | Early warning for risk-off (Brunnermeier et al. 2008) |
+| **Euro bank stress** | Euro STOXX Banks index (SX7E) | EUR weakness indicator |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Research & Documentation
+
+The `docs/research/` directory contains detailed design documents with full academic justifications:
+
+| Document | Description |
+|----------|-------------|
+| [`architecture-decisions.md`](docs/research/architecture-decisions.md) | **23 Architecture Decision Records (ADRs)** — justification for every technical choice with alternatives considered and evidence cited |
+| [`strategy-validation.md`](docs/research/strategy-validation.md) | **Honest assessment of expected performance** — component error rates, edge estimation, transaction cost analysis, statistical significance requirements |
+| [`extreme-evaluation.md`](docs/research/extreme-evaluation.md) | **First critical evaluation (v1 → v2)** — identified 11 fundamental problems and redesigned to a 3-strategy portfolio |
+| [`second-evaluation.md`](docs/research/second-evaluation.md) | **Second critical evaluation (v2 → v3)** — signal simplification, CPPI drawdown, new cross-asset signals, rigorous backtesting methodology |
+
+### Key Design Decisions
+
+- **Hybrid architecture (deterministic + LLM)** — Quantitative calculations are always deterministic; LLMs are used for NLP classification, not numerical reasoning (ADR-003)
+- **LLM ±15% max** — The LLM can modulate signal confidence but **never invert direction** (ADR-020)
+- **Donchian over MACD** — 1 parameter vs 3, captures structural breakouts, 100 years of evidence (ADR-018)
+- **ADX+DI primary regime detector** — Deterministic, no look-ahead bias vs batch HMM (ADR-019)
+- **CPPI graduated drawdown** — 25% reduction at 3%, 50% at 5%, 75% at 10%, halt at 15% — replaces binary stop (ADR-021)
+- **ALFRED for backtesting** — Vintage macro data avoids revision look-ahead bias (ADR-022)
+
+### Validation Protocol
+
+Three-phase validation before live capital:
+
+1. **Backtest** — Walk-Forward Analysis (8 windows, 2010-2025), DSR >= 0.95, PBO < 0.50, Monte Carlo p < 0.05, 30% haircut on all metrics
+2. **Paper Trading (6 months)** — Sharpe > 0.0, max drawdown < 20%, results within 80% of backtest
+3. **Extended Paper Trading (12 months)** — Sharpe > 0.3, cumulative positive, only then consider micro-lots with real capital
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Academic References
+
+### Published in Top Journals
+
+| Paper | Journal | Relevance |
+|-------|---------|-----------|
+| Krohn, Mueller & Whelan (2024). "Foreign Exchange Fixings and Returns around the Clock" | *Journal of Finance* | Time-of-day execution timing |
+| Andersen, Bollerslev, Diebold & Vega (2003). "Micro Effects of Macro Announcements" | *American Economic Review* | Event-driven strategy design |
+| Della Corte, Kozhan & Neuberger (2021). "Cross-Section of Currency Volatility Premia" | *Journal of Financial Economics* | Variance Risk Premium signal (R²=17%) |
+| Moskowitz, Ooi & Pedersen (2012). "Time Series Momentum" | *Journal of Financial Economics* | Trend-following evidence |
+| Breedon & Ranaldo (2013). "Intraday Patterns in FX Returns and Order Flow" | *J. Money, Credit & Banking* | EUR intraday seasonality |
+| Conrad & Lamla (2010). "High-Frequency EUR-USD Response to ECB Communication" | *J. Money, Credit & Banking* | ECB event window calibration |
+| Engel & Hamilton (1990). "Long Swings in the Dollar" | *American Economic Review* | HMM regime detection in FX |
+| Meese & Rogoff (1983). "Empirical Exchange Rate Models of the Seventies" | *Journal of International Economics* | Fundamentals don't predict short-term FX |
+
+### Working Papers & Institutional Research
+
+| Paper | Institution | Relevance |
+|-------|-------------|-----------|
+| BIS Working Paper 1215 — CB-LMs: Language Models for Central Banking | Bank for International Settlements | FOMC-RoBERTa classification (80%+ accuracy) |
+| ECB Working Paper 3063 — Enhancing GDP Nowcasts with Text | European Central Bank | LLM sentiment improves macro nowcasts |
+| Bailey & Lopez de Prado (2014). "Deflated Sharpe Ratio" | *Journal of Portfolio Management* | Multiple-testing correction for backtests |
+| Bailey et al. (2017). "Probability of Backtest Overfitting" | *Journal of Computational Finance* | CSCV validation methodology |
+| Black & Perold (1992). "Theory of Constant Proportion Portfolio Insurance" | — | CPPI drawdown control |
+| Cappe (2009). "Online EM Algorithm for Latent Data Models" | *JRSS-B* | Online HMM without look-ahead bias |
+| Hansen & McMahon (2016). "Shocking Language" | *J. International Economics* | CB communication tone deltas move FX |
+| Harvey, Liu & Zhu (2016). "...and the Cross-Section of Expected Returns" | *Review of Financial Studies* | Multiple testing problem in strategy selection |
+| Preis, Moat & Stanley (2013). "Quantifying Trading Behavior Using Google Trends" | *Scientific Reports* | Search volume predicts volatility |
+| Brunnermeier, Nagel & Pedersen (2008). "Carry Trades and Currency Crashes" | *NBER* | EM FX stress as early warning |
+
+### Books
+
+- Lopez de Prado (2018). *Advances in Financial Machine Learning*. Wiley. — Meta-labeling, triple-barrier, CPCV, bet sizing
+- Clenow (2019). *Trading Evolved*. — Multi-strategy portfolio construction
+- Hurst, Ooi & Pedersen (2017). "A Century of Evidence on Trend-Following." AQR/Yale. — 100 years of Donchian/trend evidence
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
