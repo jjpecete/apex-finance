@@ -1,0 +1,25 @@
+# Strategy B: Mean-Reversion (BB + RSI)
+# Optimized via grid search + holdout validation (2022-2025)
+# Dev: Sharpe 0.70, +3302p, 58 trades | Holdout: Sharpe 0.74, +1060p, 22 trades
+# Source: Jegadeesh & Titman (1993)
+name: "Strategy B - Mean Reversion"
+type: "mean_reversion"
+regime_filter: "RANGING"
+timeframe: "D1"
+
+entry:
+  bb_period: 20
+  bb_std: 1.5             # Tighter bands (was 2.0)
+  rsi_period: 14
+  rsi_oversold: 35        # RSI < 35 (was 30)
+  rsi_overbought: 75      # RSI > 75 (was 70)
+  adx_max: 40             # Enter only when ADX < 40 (non-trending)
+
+exit:
+  sl_atr_multiplier: 1.5  # Stop-loss at 1.5x ATR
+  tp_target: "bb_middle"  # Target BB middle band
+  time_stop_bars: 10      # Max hold 10 bars
+
+sizing:
+  vol_target: 0.03
+  min_rr: 1.5

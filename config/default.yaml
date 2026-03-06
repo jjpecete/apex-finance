@@ -1,0 +1,144 @@
+# APEX Default Configuration
+# All tunable parameters with academic source comments
+# Constitution Principle VIII: Configuration Over Code
+
+# Strategy A: Trend-Following (Donchian + ADX + Macro + COT)
+# Source: Hurst, Ooi & Pedersen (2017) "A Century of Evidence on Trend-Following Investing"
+strategy_a:
+  donchian_period: 20        # 20-day breakout (Turtle trading system)
+  adx_threshold: 25          # ADX > 25 = trending (Wilder 1978)
+  adx_period: 14             # Standard ADX period
+  atr_period: 14             # Average True Range period
+  sl_atr_multiplier: 2.0     # Stop-loss at 2x ATR
+  tp_atr_multiplier: 4.0     # Take-profit at 4x ATR
+  time_stop_days: 5          # Max trade duration
+  trailing_stop_atr: 1.0     # Trailing stop at 1x ATR
+  trailing_trigger_atr: 2.0  # Activate trailing after 2x ATR profit
+  vol_target: 0.04           # 4% annualized volatility target
+  min_rr: 2.0                # Minimum risk:reward ratio
+
+# Strategy B: Mean-Reversion (BB + RSI + Stochastic + Macro)
+# Source: Jegadeesh & Titman (1993) "Returns to Buying Winners and Selling Losers"
+strategy_b:
+  bb_period: 20              # Bollinger Band period
+  bb_std: 2.0                # Bollinger Band standard deviations
+  rsi_period: 14             # RSI period (Wilder 1978)
+  rsi_oversold: 30           # RSI oversold threshold
+  rsi_overbought: 70         # RSI overbought threshold
+  stochastic_period: 14      # Stochastic oscillator period
+  stochastic_smooth_k: 3     # %K smoothing
+  stochastic_smooth_d: 3     # %D smoothing
+  sl_atr_multiplier: 1.0     # Stop-loss at 1x ATR(4H)
+  time_stop_days: 2          # Max trade duration
+  vol_target: 0.03           # 3% annualized volatility target
+  min_rr: 1.5                # Minimum risk:reward ratio
+
+# Strategy C: Event-Driven (Surprise + CB + Similarity)
+# Source: Andersen et al. (2007) "Real-Time Price Discovery in Global Stock, Bond and FX Markets"
+strategy_c:
+  tier1_threshold: 0.75      # |surprise| > 0.75 SD for FOMC, NFP, ECB
+  tier2_threshold: 1.0       # |surprise| > 1.0 SD for CPI, PMI, Retail Sales
+  window_min_minutes: 5      # Minimum time after event release
+  window_max_hours: 3        # Maximum trade window
+  negative_surprise_boost: 1.20  # +20% sizing for negative surprises
+  sl_atr_multiplier: 1.5     # Stop-loss at 1.5x ATR(1H)
+  tp_atr_multiplier: 3.0     # Take-profit at 3x ATR(1H)
+  time_stop_hours: 3         # Time-based exit
+  vol_target: 0.03           # 3% annualized volatility target
+  min_rr: 2.0                # Minimum risk:reward ratio
+
+# Risk Management
+# Source: Black & Perold (1992) "Theory of Constant Proportion Portfolio Insurance"
+risk:
+  max_risk_per_trade: 0.015        # 1.5% of capital per trade (hard cap)
+  max_aggregate_risk: 0.03         # 3% aggregate open risk
+  max_concurrent_trades: 3         # One per active strategy
+  portfolio_vol_target: 0.10       # 10% annualized portfolio volatility
+  ewma_lambda: 0.94               # EWMA decay for volatility (RiskMetrics)
+
+  # Dynamic fractional Kelly
+  # Source: Kelly (1956), Thorp (2006) "The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market"
+  kelly_min: 0.25                  # Minimum Kelly fraction
+  kelly_max: 0.50                  # Maximum Kelly fraction
+
+  # CPPI graduated drawdown levels
+  cppi_level_1_dd: 0.03           # 3% drawdown → 75% capacity
+  cppi_level_1_mult: 0.75
+  cppi_level_2_dd: 0.05           # 5% drawdown → 50% capacity
+  cppi_level_2_mult: 0.50
+  cppi_level_3_dd: 0.10           # 10% drawdown → 25% capacity
+  cppi_level_3_mult: 0.25
+  cppi_halt_dd: 0.15              # 15% drawdown → halt trading
+
+  # Correlation circuit breaker
+  # Source: Kritzman & Li (2010) "Skulls, Financial Turbulence, and Risk Management"
+  correlation_pairwise_threshold: 0.70   # Pairwise > 0.70 → reduce 30%
+  correlation_pairwise_reduction: 0.30
+  correlation_pca_threshold: 0.50        # 1st PC > 50% → reduce 40%
+  correlation_pca_reduction: 0.40
+
+  # Carry conviction overlay
+  # Source: Koijen et al. (2018) "Carry"
+  carry_overlay_min: 0.80         # 0.80x when carry opposes
+  carry_overlay_max: 1.20         # 1.20x when carry aligns
+
+# Event threshold tiers
+event_thresholds:
+  tier1:
+    events: ["FOMC", "NFP", "ECB_RATE_DECISION"]
+    threshold_sd: 0.75
+  tier2:
+    events: ["CPI", "PMI", "RETAIL_SALES", "GDP"]
+    threshold_sd: 1.0
+
+# LLM Configuration
+llm:
+  self_consistency_runs: 3
+  self_consistency_temperature: 0.3
+  self_consistency_min_agreement: 0.60
+  max_modulation: 0.15             # ±15% confidence modulation cap
+  meta_label_threshold: 0.50       # P(profit) > 0.50 to take trade
+  fomc_roberta_model: "gtfintechlab/FOMC-RoBERTa"
+  finbert_model: "ProsusAI/finbert"
+  fin_e5_model: "intfloat/e5-large-v2"
+
+# Trust weights (analyst weight system)
+# Source: ADR-023, PRD v3.0 §8
+trust_weights:
+  technical: 0.25
+  macro: 0.35
+  cross_asset: 0.20
+  sentiment: 0.20
+  adjustment_step: 0.10           # ±10% adjustment per trade
+
+# Scheduler
+scheduler:
+  scheduled_hours: [0, 4, 8, 12, 16, 20]  # UTC candle close times
+  event_poll_interval_minutes: 5
+  weekend_start_day: 4            # Friday
+  weekend_start_hour: 22          # 22:00 UTC
+  weekend_end_day: 6              # Sunday
+  weekend_end_hour: 22            # 22:00 UTC
+
+# Backtest
+backtest:
+  wfa_windows: 8                  # Walk-forward windows
+  wfa_is_ratio: 0.75              # 75% in-sample
+  development_start: "2010-01-01"
+  development_end: "2021-12-31"
+  holdout_start: "2022-01-01"
+  holdout_end: "2025-12-31"
+  min_profitable_windows: 6       # ≥ 6/8 OOS windows profitable
+  haircut: 0.30                   # 30% haircut on all metrics
+  mc_permutations: 10000
+  pbo_subsets: 16
+  dsr_threshold: 0.95
+  pbo_threshold: 0.40
+
+# Transaction costs
+# Source: ADR-022, Constitution Principle VI
+costs:
+  normal_spread_pips: 1.0         # Normal session spread
+  off_hours_spread_pips: 2.5      # Off-hours spread
+  event_spread_min_pips: 10.0     # Post-event minimum spread
+  event_spread_max_pips: 30.0     # Post-event maximum spread

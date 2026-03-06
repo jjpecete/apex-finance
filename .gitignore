@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Type checking & linting
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ML models (downloaded at runtime)
+models/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Database
+*.db
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# FAISS indexes (generated)
+*.faiss
+*.index
+
+# BM25 stores (generated)
+bm25_stores/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node.js / Frontend
+node_modules/
+frontend/dist/
+frontend/.tsbuildinfo
+
+# Claude Code
+.claude/
+.specify/

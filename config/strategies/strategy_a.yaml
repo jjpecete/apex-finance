@@ -1,0 +1,21 @@
+# Strategy A: Trend-Following (Momentum ROC)
+# Optimized via grid search + holdout validation (2022-2025)
+# Dev: Sharpe 0.51, +2763p, 137 trades | Holdout: Sharpe 1.06, +1662p, 42 trades
+# Source: Hurst, Ooi & Pedersen (2017)
+name: "Strategy A - Trend Following"
+type: "momentum"
+regime_filter: "TRENDING"
+timeframe: "D1"
+
+entry:
+  roc_lookback: 50        # 50-day Rate of Change
+  roc_threshold: 2.0      # Enter when |ROC| > 2%
+
+exit:
+  sl_atr_multiplier: 0.5  # Tight stop-loss (0.5x ATR)
+  tp_atr_multiplier: 2.0  # Take-profit at 2x ATR (4:1 R:R)
+  time_stop_bars: 15      # Max hold 15 bars
+
+sizing:
+  vol_target: 0.04
+  min_rr: 2.0

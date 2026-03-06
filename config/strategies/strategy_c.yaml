@@ -1,0 +1,23 @@
+# Strategy C: Event-Driven (Real Economic Calendar)
+# Uses NFP, FOMC, CPI, ECB dates + ATR volatility confirmation
+# Optimized via grid search + holdout validation (2022-2025)
+# Dev: Sharpe 0.36, +1610p, 212 trades | Holdout: Sharpe 0.73, +917p, 74 trades
+# Source: Andersen et al. (2007)
+name: "Strategy C - Event Driven"
+type: "event_driven"
+regime_filter: "ANY"
+timeframe: "D1"
+
+entry:
+  atr_range_threshold: 0.75  # Daily range > 0.75x ATR on event day
+  move_threshold: 0.03       # Close-to-close move > 0.03x ATR
+  atr_period: 14
+
+exit:
+  sl_atr_multiplier: 0.5   # Tight stop (0.5x ATR)
+  tp_atr_multiplier: 1.5   # Take-profit (1.5x ATR) — 3:1 R:R
+  time_stop_bars: 2         # Hold up to 2 bars for event to play out
+
+sizing:
+  vol_target: 0.03
+  min_rr: 2.0
